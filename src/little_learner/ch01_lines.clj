@@ -37,3 +37,27 @@
   ;; x is known up front, from the data; w and b are unknown and will be
   ;; filled in again and again during the search (frame 10).
   )
+
+;; Lesson 2 (frames 17-23): data sets and fitting by eye.
+;; Full report: reports/ch01/lesson-02.md
+
+;; Exercise 1: the data set.
+(def line-xs  [2.0 1.0 4.0 3.0])
+(def line-ys  [1.8 1.2 4.2 3.3])
+
+(comment
+  ;; Exercise 2: guessing w = 1.2, b = -1.0.
+  ;; (`line` is the same definition as in Lesson 1, exercise 2.)
+  (defn line [x]
+    (fn [w b]
+      (+ (* w x) b)))
+
+  (map #((line %) 1.2 -1.0) line-xs)
+  ;; => (1.4 0.19999999999999996 3.8 2.5999999999999996)
+
+  ;; Exercise 3: Way off, but it's a guess.
+  (line 7)
+  ;; => 7.4
+  ;; Grader's note: (line 7) on its own returns a function, not 7.4.
+  ;; The call that gives 7.4 is ((line 7) 1.2 -1.0): x first, then the parameters.
+  )
