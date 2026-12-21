@@ -15,9 +15,11 @@
 ;; The `let` is pointless because we don't need to bind `y` to a value and
 ;; then return it. We can just return the result of the expression.
 ;; `defn` also saves binding an `fn` to a name by hand.
-(defn line [x]
-  (fn [w b]
-    (+ (* w x) b)))
+;; (Superseded by the θ version in Lesson 3 below.)
+(comment
+  (defn line [x]
+    (fn [w b]
+      (+ (* w x) b))))
 
 (comment
   ;; Exercise 3: (line 8) returns a parameterized function that wants w and b,
@@ -60,4 +62,38 @@
   ;; => 7.4
   ;; Grader's note: (line 7) on its own returns a function, not 7.4.
   ;; The call that gives 7.4 is ((line 7) 1.2 -1.0): x first, then the parameters.
+  )
+
+;; Lesson 3 (frames 24-32): θ as the parameter set.
+;; Full report: reports/ch01/lesson-03.md
+
+;; Exercise 1: the inner function takes one argument, θ.
+;; Destructuring version (the live definition):
+(defn line [x]
+  (fn [θ]
+    (let [[w b] θ]
+      (+ (* w x) b))))
+
+(comment
+  ;; Indexing version:
+  (defn line [x]
+    (fn [θ]
+      (+ (* (nth θ 0) x) (nth θ 1))))
+
+  ;; Exercise 2: same-as chart.
+  ((line 7.3) [1.0 0.0])
+  ((fn [θ] (+ (* (nth θ 0) 7.3) (nth 1 θ))) [1.0 0.0])
+  (fn [θ] (+ (* (nth [1.0 0.0] 0) 7.3) (nth [1.0 0.0] 1)))
+  (+ (* 1.0 7.3) 0.0)
+  (+ 7.3 0.0)
+  7.3
+  ;; Grader's notes: in line 2, (nth 1 θ) should be (nth θ 1); nth takes the
+  ;; collection first. In line 3, the (fn [θ] ...) wrapper goes away once θ
+  ;; is substituted: (+ (* (nth [1.0 0.0] 0) 7.3) (nth [1.0 0.0] 1)).
+
+  ;; Exercise 3: θ = [1.05 0.0] on the data set.
+  (map #((line %) [1.05 0.0]) line-xs)
+  ;; => (2.1 1.05 4.2 3.1500000000000004)
+  (map - line-ys [2.1 1.05 4.2 3.1500000000000004])
+  ;; => (-0.30000000000000004 0.1499999999999999 0.0 0.14999999999999947)
   )
