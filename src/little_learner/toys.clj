@@ -11,3 +11,13 @@
   (fn [θ]
     (let [[w b] θ]
       (+ (* w x) b))))
+
+;; Chapter 2, frames 9 and 25.
+(defn scalar? [x] (number? x))
+
+(defn rank [tensor]
+  (loop [remaining tensor
+         rank 0]
+    (if (sequential? remaining)
+      (recur (first remaining) (inc rank))
+      rank)))
