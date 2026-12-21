@@ -3,17 +3,37 @@
 
 ;; Lesson 1 (frames 1-16): lines as parameterized functions.
 
-;; Exercise 1: translate the book's first draft of `line` (frame 9).
+;; Exercise 1: the book's first draft of `line` (frame 9).
+(comment
+  (def line
+    (fn [x]
+      (fn [w b]
+        (let [y (+ (* w x) b)]
+          y)))))
 
-
-;; Exercise 2: rewrite `line` without the `let`. Why is the `let` useless?
-
+;; Exercise 2: `line` without the `let`.
+;; The `let` is pointless because we don't need to bind `y` to a value and
+;; then return it. We can just return the result of the expression.
+;; `defn` also saves binding an `fn` to a name by hand.
+(defn line [x]
+  (fn [w b]
+    (+ (* w x) b)))
 
 (comment
-  ;; Exercise 3: what is (line 8)? Answer in words before evaluating.
+  ;; Exercise 3: (line 8) returns a parameterized function that wants w and b,
+  ;; with x = 8 partially applied, held in a closure.
+  (line 8)
 
-  ;; Exercise 4: what is ((line 8) 4 6)? Write the same-as chart below,
-  ;; one substitution or reduction per line.
+  ;; Exercise 4: same-as chart for ((line 8) 4 6).
+  ;; 1. ((line 8) 4 6)
+  ;; 2. ((fn [w b] (+ (* w 8) b)) 4 6)
+  ;; 3. (+ (* 4 8) 6)
+  ;; 4. (+ 32 6)
+  ;; 5. 38
+  ((line 8) 4 6)
 
-  ;; Exercise 5: why does `line` take x first and w, b second?
+  ;; Exercise 5: the function is written so that we can feed the argument in
+  ;; and get a parameterized function back, which we can then use to search.
+  ;; x is known up front, from the data; w and b are unknown and will be
+  ;; filled in again and again during the search (frame 10).
   )
