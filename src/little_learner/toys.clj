@@ -21,3 +21,13 @@
     (if (sequential? remaining)
       (recur (first remaining) (inc rank))
       rank)))
+
+;; Chapter 2, frame 44 (accumulator-passing shape) and frame 42's footnote.
+(defn shape [tensor]
+  (loop [final-shape []
+         remaining tensor]
+    (if (sequential? remaining)
+      (recur (conj final-shape (count remaining)) (first remaining))
+      final-shape)))
+
+(defn scalars [tensor] (apply * (shape tensor)))
