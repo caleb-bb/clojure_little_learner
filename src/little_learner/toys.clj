@@ -31,3 +31,22 @@
       final-shape)))
 
 (defn scalars [tensor] (apply * (shape tensor)))
+
+;; Interlude I: extended functions.
+(defn tsqrt [tensor]
+  (if (sequential? tensor)
+    (mapv tsqrt tensor)
+    (Math/sqrt tensor)))
+
+(defn ext2 [operation]
+  (fn extended [lhs rhs]
+    (let [l-rank (rank lhs) r-rank (rank rhs)]
+      (cond
+        (= l-rank r-rank 0) (operation lhs rhs)
+        (= l-rank r-rank) (mapv extended lhs rhs)
+        (< l-rank r-rank) (mapv (fn [r-deeper] (extended lhs r-deeper)) rhs)
+        (> l-rank r-rank) (mapv (fn [l-deeper] (extended l-deeper rhs)) lhs)))))
+
+(def t+ (ext2 +))
+(def t* (ext2 *))
+(def t- (ext2 -))
