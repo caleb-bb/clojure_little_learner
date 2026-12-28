@@ -58,3 +58,14 @@
   (fn [θ]
     (let [[w b] θ]
       (t+ (t* w x) b))))
+
+;; Chapter 3: loss.
+(def tsqr (ext1 0 (fn [x] (* x x))))
+
+(defn l2-loss [model]
+  (fn [xs ys]
+    (fn [θ]
+      (->> ((model xs) θ)
+           (t- ys)
+           (tsqr)
+           (sum)))))
