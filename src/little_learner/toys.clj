@@ -6,12 +6,6 @@
 
     (:require [little-learner.toys :refer [line]])")
 
-;; Chapter 1, frame 25.
-(defn line [x]
-  (fn [θ]
-    (let [[w b] θ]
-      (+ (* w x) b))))
-
 ;; Chapter 2, frames 9 and 25.
 (defn scalar? [x] (number? x))
 
@@ -33,11 +27,6 @@
 (defn scalars [tensor] (apply * (shape tensor)))
 
 ;; Interlude I: extended functions.
-(defn tsqrt [tensor]
-  (if (sequential? tensor)
-    (mapv tsqrt tensor)
-    (Math/sqrt tensor)))
-
 (defn ext2 [operation]
   (fn extended [lhs rhs]
     (let [l-rank (rank lhs) r-rank (rank rhs)]
@@ -50,3 +39,22 @@
 (def t+ (ext2 +))
 (def t* (ext2 *))
 (def t- (ext2 -))
+
+;; Interlude I, lesson 2: unary extension with a stopping rank.
+(defn ext1 [stopping-rank operation]
+  (fn ext1-op [tensor]
+    (if (= (rank tensor) stopping-rank)
+      (operation tensor)
+      (mapv ext1-op tensor))))
+
+(defn sum1 [tensor] (reduce + tensor))
+
+(def tsqrt (ext1 0 Math/sqrt))
+(def sum (ext1 1 sum1))
+
+;; Chapter 1's line, rebuilt from extended functions (Interlude I), so x
+;; may be a tensor.
+(defn line [x]
+  (fn [θ]
+    (let [[w b] θ]
+      (t+ (t* w x) b))))
