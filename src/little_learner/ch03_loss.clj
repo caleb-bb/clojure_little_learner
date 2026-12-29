@@ -61,3 +61,39 @@
   (obj [0.0 0.0])                        ;; => ~33.21
   (obj [1.0 0.0])                        ;; => ~0.21
   )
+
+;; Lesson 2 (frames 30-47): rate of change, learning rate, Law of Revision.
+;; Full report: reports/ch03/lesson-02.md
+
+(comment
+  ;; Exercise 1: one slope by hand.
+  (obj [0.0 0.0])                    ;; => 33.21
+  (obj [0.0099 0.0])                 ;; => 32.5892403
+  (/ (- 32.5892403 33.21) 0.0099)    ;; => -62.70300000000007
+  )
+
+;; Exercises 2-4: the slope, one revision, and n revisions.
+(defn rate-of-change [obj θ]
+  (let [[w b] θ]
+    (/ (- (obj [(+ w 0.0099) b]) (obj θ)) 0.0099)))
+
+(defn revise-once [obj]
+  (fn [α]
+    (fn [θ]
+      (let [[w b] θ]
+        [(- w (* α (rate-of-change obj θ))) b]))))
+
+(defn train-n-times [n obj α θ]
+  (take (inc n) (iterate ((revise-once obj) α) θ)))
+
+(comment
+  ;; Exercises 4 and 5: ten revisions with different learning rates.
+  (map (fn [θ] [θ (obj θ)]) (train-n-times 10 obj 0.01 [0.0 0.0]))   ;; settles near 1.045
+  (map (fn [θ] [θ (obj θ)]) (train-n-times 10 obj 0.001 [0.0 0.0]))  ;; creeps, only gets to 0.482
+  (map (fn [θ] [θ (obj θ)]) (train-n-times 10 obj 0.05 [0.0 0.0]))   ;; overshoots and explodes
+
+  ;; Checks
+  (rate-of-change obj [0.0 0.0])           ;; => ~-62.70
+  (rate-of-change obj [2.0 0.0])           ;; => ~57.30
+  (((revise-once obj) 0.01) [0.0 0.0])     ;; => ~[0.627 0.0]
+  )

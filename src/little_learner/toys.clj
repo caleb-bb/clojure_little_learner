@@ -69,3 +69,17 @@
            (t- ys)
            (tsqr)
            (sum)))))
+
+;; Chapter 3, lesson 2: revising the weight (θ₀) only.
+(defn rate-of-change [obj θ]
+  (let [[w b] θ]
+    (/ (- (obj [(+ w 0.0099) b]) (obj θ)) 0.0099)))
+
+(defn revise-once [obj]
+  (fn [α]
+    (fn [θ]
+      (let [[w b] θ]
+        [(- w (* α (rate-of-change obj θ))) b]))))
+
+(defn train-n-times [n obj α θ]
+  (take (inc n) (iterate ((revise-once obj) α) θ)))
